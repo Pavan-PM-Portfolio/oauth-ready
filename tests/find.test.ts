@@ -23,6 +23,11 @@ test("a shared name lists every brand once, and skips parked domains", async () 
   assert.equal(new Set(c.map((x) => x.name + x.site)).size, c.length);
   assert.ok(c.every((x) => !x.icon), "icons only from Apple");
 });
+test("a side site never replaces the main address", async () => {
+  const w: Record<string, string> = { "https://zoom.com/": page("Zoom", "Meetings and more at zoom") + "https://zoom.us/join", "https://zoom.ai/": page("Zoom AI", "Voice agents by zoom") + "https://zoom.us/ai" };
+  const c = await findCandidates("zoom", [], { get: async (u) => ({ status: w[u] ? 200 : 404, type: "text/html", body: w[u] ?? "", url: u }), f });
+  assert.deepEqual(c.filter((x) => x.name === "Zoom").map((x) => x.site), ["zoom.com"]);
+});
 test("one name can be a family of products", async () => {
   const c = await findCandidates("google", [], { get, f });
   assert.ok(c.filter((x) => x.name.startsWith("Google ")).length >= 4);

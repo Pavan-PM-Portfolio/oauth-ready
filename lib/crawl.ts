@@ -86,8 +86,8 @@ export const siteOf = (host: string) => {
   return p.slice(two ? -3 : -2).join(".");
 };
 
-const STRONG = /oauth|authoriz|verif|app[- ]review|review[- ]|publish|distribut|marketplace|approval|submission|listing|partner|security[- ]assessment|public[- ]app/i;
-const WEAK = /auth|scope|rate[- ]?limit|getting[- ]started|create[- ].*app|register|permission|token|quickstart|developer|integration|connect/i;
+const STRONG = /oauth|authoriz|verif|app[- ]review|review[- ]|publish|distribut|marketplace|approval|submission|listing|security[- ]assessment|public[- ]app/i;
+const WEAK = /auth|scope|rate[- ]?limit|getting[- ]started|create[- ].*app|register|permission|token|quickstart|developer|integration|connect|partner/i;
 const AVOID = /\/(blog|careers|jobs|pricing|legal|press|events?|customers|login|signin|signup|sign-up|community|forum|status|cdn-cgi)\b|\.(png|jpe?g|svg|zip|pdf|mp4|css|js)$|[?&](lang|hl|locale)=|\/(de|fr|es|ja|ko|pt|pt-br|zh|zh-cn|it|nl|ja-jp|de-de|fr-fr)\//i;
 
 export function scoreLink(url: string, text: string): number {

@@ -1,5 +1,6 @@
 import { mapLimit, parsePage, safeFetch, scoreLink, siteOf, type Fetcher, type Page } from "./crawl.ts";
 import { endpoints, extract } from "./extract.ts";
+import { known } from "./known.ts";
 import { probe } from "./probe.ts";
 import { checkClaims, pageKey, problemsWith } from "./verify.ts";
 import { writeGuide } from "./write.ts";
@@ -23,7 +24,7 @@ export function parseInput(raw: string): { name: string; url: string | null } {
     const base = siteOf(u.hostname).split(".")[0];
     return { name: base[0].toUpperCase() + base.slice(1), url: u.toString() };
   }
-  return { name: t, url: null };
+  return { name: t === t.toLowerCase() ? t[0].toUpperCase() + t.slice(1) : t, url: null };
 }
 
 async function findSite(name: string, get: Fetcher): Promise<string | null> {
@@ -37,12 +38,22 @@ async function findSite(name: string, get: Fetcher): Promise<string | null> {
   return hit?.url ?? null;
 }
 
+/** Docs often publish the same page twice, as HTML and as Markdown. One copy is enough. */
+const crawlKey = (u: string) => pageKey(u).replace(/(\/index)?\.md$/, "");
+const isLogin = (u: string) => /\/(log-?in|sign-?in|sign-?up)\b/i.test(new URL(u).pathname);
+
 export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> {
   const get = deps.fetcher ?? safeFetch;
   const emit = deps.emit ?? (() => {});
   const until = Date.now() + (deps.budgetMs ?? 50_000);
   const maxPages = deps.maxPages ?? 18;
-  const { name, url } = parseInput(raw);
+  const input0 = parseInput(raw);
+  const { name } = input0;
+  // A bare home page ("zoom.us") says as little as a name, so both can use the list of docs addresses.
+  const page = input0.url && new URL(input0.url).pathname !== "/" ? input0.url : null;
+  const hint = page ? null : known(name);
+  const hintWorks = hint ? await get(hint).then((r) => r?.status === 200 && !!r.body, () => false) : false;
+  const url = page ?? (hintWorks ? hint : input0.url);
 
   emit({ type: "stage", text: `Finding ${name}'s developer docs` });
   const start = url ?? (await findSite(name, get));
@@ -56,9 +67,11 @@ export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> 
   const pages = new Map<string, Page>();
   const bodies: string[] = [];
   const queue = new Map<string, number>();
+  const nameKey = name.toLowerCase().replace(/[^a-z0-9]/g, "");
   const tried = new Set<string>();
+  const have = new Set<string>();
   const want = (u: string, score: number) => {
-    const k = pageKey(u);
+    const k = crawlKey(u);
     if (!tried.has(k)) queue.set(u, Math.max(queue.get(u) ?? 0, score));
   };
   want(start, url ? 100 : 40);
@@ -83,23 +96,25 @@ export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> 
 
   while (queue.size && pages.size < maxPages && Date.now() < until) {
     const batch = [...queue].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([u]) => u);
-    batch.forEach((u) => (queue.delete(u), tried.add(pageKey(u))));
+    batch.forEach((u) => (queue.delete(u), tried.add(crawlKey(u))));
     await mapLimit(batch, 6, async (u) => {
       const r = await get(u).catch(() => null);
-      if (!r || r.status !== 200 || !r.body || pages.size >= maxPages || pages.has(pageKey(r.url))) return;
+      if (!r || r.status !== 200 || !r.body || pages.size >= maxPages || pages.has(pageKey(r.url)) || have.has(crawlKey(r.url))) return;
+      if (isLogin(r.url)) return;
       if (!related(new URL(r.url).hostname) && !url) return;
       const p = parsePage(r.url, r.type, r.body);
       const isIndex = /llms\.txt$/.test(r.url);
       if (isIndex && /<html/i.test(r.body.slice(0, 500))) return;
       if (!isIndex && p.text.length > 200) {
         pages.set(pageKey(r.url), p);
+        have.add(crawlKey(r.url));
         bodies.push(r.body.replace(/&amp;/g, "&").replace(/\\u002F/gi, "/"));
         emit({ type: "page", url: r.url, title: p.title });
       }
       for (const l of p.links) {
         const host = new URL(l.url).hostname;
         if (!related(host) && host !== new URL(start).hostname) continue;
-        const s = scoreLink(l.url, l.text);
+        const s = scoreLink(l.url, l.text) + (hintWorks && l.url.toLowerCase().includes(nameKey) ? 1 : 0);
         if (s > (siteOf(host) === site ? 0 : 2)) want(l.url, s + (/^(developers?|docs|api|dev)\./.test(host) ? 3 : 0));
       }
     });
@@ -127,7 +142,7 @@ export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> 
 
   emit({ type: "stage", text: "Writing the guide" });
   const text = new Map([...pages].map(([k, p]) => [k, p.text]));
-  let input = writeGuide(name, new URL(start).origin, hits, ep);
+  let input = writeGuide(name, hintWorks ? url! : new URL(start).origin, hits, ep);
   let writer: Guide["writer"] = "rules";
   const better = await (deps.model ?? improveWording)(input, read, hits).catch(() => null);
   if (better) {

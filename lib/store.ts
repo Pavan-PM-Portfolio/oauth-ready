@@ -5,11 +5,15 @@ import type { Guide } from "./schema.ts";
 const LIB = path.join(process.cwd(), "data/guides");
 const LOCAL = path.join(process.cwd(), ".data");
 const SLUG = /^[a-z0-9-]{1,80}$/;
+const KEY = () => process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
 const db = () =>
-  process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-    ? { url: `${process.env.SUPABASE_URL}/rest/v1/guides`, key: process.env.SUPABASE_SERVICE_ROLE_KEY }
-    : null;
-const headers = (key: string) => ({ apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" });
+  process.env.SUPABASE_URL && KEY() ? { url: `${process.env.SUPABASE_URL}/rest/v1/guides`, key: KEY()! } : null;
+const headers = (key: string) => ({
+  apikey: key,
+  // Older keys are JWTs and must also be sent as a bearer token. Newer sb_secret keys must not.
+  ...(key.startsWith("sb_") ? {} : { authorization: `Bearer ${key}` }),
+  "content-type": "application/json",
+});
 const read = async (dir: string, slug: string): Promise<Guide | null> => {
   try {
     return JSON.parse(await readFile(path.join(dir, `${slug}.json`), "utf8"));

@@ -150,6 +150,8 @@ export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> 
   emit({ type: "stage", text: "Writing the guide" });
   const text = new Map([...pages].map(([k, p]) => [k, p.text]));
   let input = writeGuide(name, hintWorks ? url! : new URL(start).origin, hits, ep);
+  if (!input.claims.length)
+    throw new NotFound(`We found ${name}'s OAuth addresses but could not read enough of its docs to write a useful guide. Paste the exact address of its OAuth page to try again.`);
   let writer: Guide["writer"] = "rules";
   const better = await (deps.model ?? improveWording)(input, read, hits).catch(() => null);
   if (better) {

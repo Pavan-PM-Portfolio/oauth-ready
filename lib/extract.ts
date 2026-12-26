@@ -31,7 +31,7 @@ const RULES: [Kind, RegExp, RegExp?][] = [
   // Someone else has to review the app. "Apps must verify the token" is the app doing the checking, so it does not count.
   ["review", new RegExp(`\\b${APP}\\b[^.]{0,80}\\b(must|needs? to|required to|ha(s|ve) to|will)\\b[^.]{0,40}\\bbe (\\w+ ){0,3}(reviewed|approved|verified|certified|audited)\\b`, "i")],
   ["review", new RegExp(`\\b${APP}\\b[^.]{0,80}\\b(must|needs? to|required to|ha(s|ve) to|requires?|undergo(es)?)\\b[^.]{0,60}\\b(undergo|pass|complete|go through|submit(ted)?|require[sd]?|get|obtain|receive|need) [^.]{0,40}\\b(review|approval|verification|certification|security assessment|audit)\\b`, "i")],
-  ["review", new RegExp(`\\bwe (manually )?(review|approve|verify) (all|every|each) ${APP}|\\b(until|before|once) (you|your app|the app|it|they)\\b[^.]{0,60}\\b(are|is|has been|have been) (reviewed|approved|verified)\\b[^.]{0,60}|\\b(all|every|each) ${APP}[^.]{0,60}\\b(is|are) (\\w+ )?(reviewed|approved|verified)\\b`, "i")],
+  ["review", new RegExp(`\\bwe (manually )?(review|approve|verify) (all|every|each) ${APP}|\\b(until|before) (you|your app|the app|it|they)\\b[^.]{0,60}\\b(are|is|has been|have been) (reviewed|approved|verified)\\b[^.]{0,60}|\\b(all|every|each) ${APP}[^.]{0,60}\\b(is|are) (\\w+ )?(reviewed|approved|verified)\\b`, "i")],
   ["review", IMPLIED],
   ["review", /\bapp review\b[^.]{0,30}\b(is |are )?(required|mandatory|necessary)\b|\b(must|needs? to|required to|requires?)\b[^.]{0,60}\b(app review|submit (it |them |your app )?for review)\b|\bwhile pending\b[^.]{0,80}\bonly\b/i],
   ["listing", /\b(submit|submitting|submission|list(ed|ing)?|publish(ed|ing)?)\b[^.]{0,80}\b(marketplace|app store|app directory|app gallery|integration directory)\b/i],
@@ -44,6 +44,9 @@ const RULES: [Kind, RegExp, RegExp?][] = [
   ["cost", /\bfees?\b|\bpaid plan\b|\benterprise plan\b|\b(pay|costs?)\b[^.]{0,30}\$\d/i, /\b(oauth|app review|submission|publish(ing)?|developer (account|program)|security assessment)\b/i],
   ["pkce", /\bPKCE\b/],
 ];
+
+/** Reviews of a company, brand or phone number have their own timelines. */
+const OTHER_REVIEW = /\b(brand|business|identity|publisher|domain)[- ]verification|verify-your-business|toll-?free|10dlc|\bsms\b|phone number/i;
 
 const UNIT = { day: 1, week: 7, month: 30 } as const;
 export function waitIn(raw: string): [number, number] | null {
@@ -75,7 +78,7 @@ export function sentences(text: string): string[] {
     .map((s) => s.replace(/\s+/g, " ").trim())
     .filter((s) => {
       const n = s.split(" ").length;
-      return n >= 6 && n <= 48 && !/[{}<>;|]|=>|[?:]$/.test(s) && /[a-z]/.test(s);
+      return n >= 6 && n <= 48 && !/[{}<>;|]|=>|[?:,]$|\b(must|the|an?|to|with|and|or|of|for)$/i.test(s) && /[a-z]/.test(s);
     });
 }
 
@@ -92,7 +95,7 @@ export function extract(pages: Page[]): Hit[] {
         seen.add(key);
         hits.push({ kind, sentence: original, url: p.url, title: p.title, days, weight: onTopic + (/\b(must|required|only|before|until)\b/i.test(s) ? 2 : 0) + (TOPIC.test(s) ? 1 : 0) + (FIRM.test(s) || IMPLIED.test(s) ? 5 : 0) - (/^if\b/i.test(s) && !IMPLIED.test(s) ? 3 : 0) + (s.split(" ").length <= 28 ? 1 : 0) });
       };
-      const w = waitIn(s);
+      const w = OTHER_REVIEW.test(p.url) || OTHER_REVIEW.test(s) ? null : waitIn(s);
       if (w) {
         push("wait", w);
         continue;
@@ -104,6 +107,9 @@ export function extract(pages: Page[]): Hit[] {
         // Sales partner programmes have their own entry rules, which say nothing about OAuth.
         // A table cell or a cut-off line has lost the words that say what it applies to.
         if (GATES.has(k) && !/^["'(A-Z0-9].*[.!]["')]?$/.test(s)) return false;
+        // Rules for an optional extra, such as a paid listing or a badge.
+        if (GATES.has(k) && /^to (offer|enable|include|display|earn|feature|get listed|be listed)\b/i.test(s)) return false;
+        if (k === "open" && !/\b(apps?|applications?|integrations?|clients?|oauth|listing|developers|verification|users)\b/i.test(s)) return false;
         if (GATES.has(k) && (/webhook/i.test(p.url) || NOT_A_GATE.test(s))) return false;
         if (k === "restricted" && /partners?[./]/i.test(p.url) && !/^https:\/\/(developers?|docs|api|dev)\./i.test(p.url)) return false;
         if (k === "review" && /\b(doesn't|don't|do not|does not|won't|not|without)\b[^.]{0,20}\b(requir|need|subject)/i.test(s) && !IMPLIED.test(s)) return false;

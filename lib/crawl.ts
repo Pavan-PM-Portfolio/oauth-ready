@@ -11,7 +11,7 @@ export const safeFetch: Fetcher = async (start) => {
   let url = start;
   for (let hop = 0; hop < 5; hop++) {
     const u = await assertPublic(url);
-    const res = await fetch(u, { redirect: "manual", headers: { "user-agent": UA, accept: "text/html,text/markdown,text/plain,application/json" }, signal: AbortSignal.timeout(9000) });
+    const res = await fetch(u, { redirect: "manual", headers: { "user-agent": UA, "accept-language": "en", accept: "text/html,text/markdown,text/plain,application/json" }, signal: AbortSignal.timeout(9000) });
     const next = res.headers.get("location");
     if (res.status >= 300 && res.status < 400 && next) {
       url = new URL(next, u).toString();
@@ -92,7 +92,7 @@ export const siteOf = (host: string) => {
 
 const STRONG = /oauth|authoriz|verif|app[- ]review|review[- ]|publish|distribut|marketplace|approval|submission|listing|security[- ]assessment|public[- ]app/i;
 const WEAK = /auth|scope|rate[- ]?limit|getting[- ]started|create[- ].*app|register|permission|token|quickstart|developer|integration|connect|partner/i;
-const AVOID = /\/(blog|careers|jobs|pricing|legal|press|events?|customers|login|signin|signup|sign-up|community|forum|status|cdn-cgi)\b|\.(png|jpe?g|svg|zip|pdf|mp4|css|js)$|[?&](lang|hl|locale)=|\/(de|fr|es|ja|ko|pt|pt-br|zh|zh-cn|it|nl|ja-jp|de-de|fr-fr)\//i;
+const AVOID = /^https:\/\/[^/]*(community|forum)[^/]*\/|\/(blog|careers|jobs|pricing|legal|press|events?|customers|login|signin|signup|sign-up|community|forum|status|cdn-cgi)\b|\.(png|jpe?g|svg|zip|pdf|mp4|css|js)$|[?&](lang|hl|locale)=|\/(de|fr|es|ja|ko|pt|pt-br|zh|zh-cn|it|nl|ja-jp|de-de|fr-fr)\//i;
 
 export function scoreLink(url: string, text: string): number {
   if (AVOID.test(url)) return -1;

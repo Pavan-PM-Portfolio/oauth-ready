@@ -164,7 +164,7 @@
       "url": "https://developers.notion.com/guides/get-started/public-connections",
       "quote": "Choose Any workspace as the installation scope",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:47.073Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     },
     {
       "id": "c2",
@@ -172,7 +172,7 @@
       "url": "https://developers.notion.com/guides/get-started/marketplace-listing",
       "quote": "your connection can be used via its OAuth flow without being listed",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:49.856Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     },
     {
       "id": "c3",
@@ -180,7 +180,7 @@
       "url": "https://developers.notion.com/guides/get-started/marketplace-listing",
       "quote": "expect to hear back from our team within 5-10 business days via email",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:49.856Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     },
     {
       "id": "c4",
@@ -188,7 +188,7 @@
       "url": "https://developers.notion.com/guides/get-started/marketplace-listing",
       "quote": "Only public connections with an installation scope of Any workspace can be listed on the Marketplace",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:49.856Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     },
     {
       "id": "c5",
@@ -196,7 +196,7 @@
       "url": "https://developers.notion.com/guides/get-started/public-connections",
       "quote": "Notion redirects them to your redirect URI with a temporary authorization code",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:49.856Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     },
     {
       "id": "c6",
@@ -204,7 +204,7 @@
       "url": "https://developers.notion.com/guides/get-started/authorization",
       "quote": "The request is authorized using HTTP Basic Authentication",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:51.269Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     },
     {
       "id": "c7",
@@ -212,7 +212,7 @@
       "url": "https://developers.notion.com/guides/get-started/public-connections",
       "quote": "users choose which pages to grant access to during the authorization flow",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:51.269Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     },
     {
       "id": "c8",
@@ -220,12 +220,27 @@
       "url": "https://developers.notion.com/guides/get-started/authorization",
       "quote": "will generate a new access token and a new refresh token",
       "status": "verified",
-      "checkedAt": "2026-12-24T14:00:51.269Z"
+      "checkedAt": "2026-12-26T10:02:02.034Z"
     }
   ],
   "origin": "library",
   "createdAt": "2026-12-24T13:58:06.000Z",
-  "tests": [],
+  "tests": [
+    {
+      "label": "Consent screen address",
+      "url": "https://api.notion.com/v1/oauth/authorize",
+      "result": "Answered HTTP 302, so the address is live.",
+      "ok": true,
+      "testedAt": "2026-12-26T10:02:03.776Z"
+    },
+    {
+      "label": "Token address",
+      "url": "https://api.notion.com/v1/oauth/token",
+      "result": "Answered HTTP 401 with OAuth error \"invalid_client\", so the address is live.",
+      "ok": true,
+      "testedAt": "2026-12-26T10:02:03.776Z"
+    }
+  ],
   "writer": "person",
   "pagesRead": [
     {

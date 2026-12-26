@@ -1,6 +1,6 @@
-import { Live } from "@/components/live";
-export const metadata = { title: "Writing a guide", robots: { index: false } };
+import { redirect } from "next/navigation";
+/** Old links to this page still work. */
 export default async function New({ searchParams }: { searchParams: Promise<{ app?: string | string[] }> }) {
   const a = (await searchParams).app;
-  return <Live app={(Array.isArray(a) ? a[0] : a ?? "").slice(0, 200)} />;
+  redirect(`/?q=${encodeURIComponent((Array.isArray(a) ? a[0] : a ?? "").slice(0, 200))}`);
 }

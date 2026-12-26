@@ -13,13 +13,13 @@ const web: Record<string, string> = {
   "https://linear.io/": page("linear.io domain for sale", "Buy this domain today for your brand"),
 };
 const get = async (u: string) => ({ status: web[u] ? 200 : 404, type: "text/html", body: web[u] ?? "", url: u });
-const f = (async () => Response.json({ results: [{ trackName: "Linear Mobile", sellerName: "Linear Orbit", sellerUrl: "https://linear.app/x", artworkUrl100: "https://evil.example/x.png" }, { trackName: "Linear Algebra", sellerName: "Maths Co", sellerUrl: "https://maths.example" }] })) as unknown as typeof fetch;
+const f = (async () => Response.json({ results: [{ trackName: "Linear Mobile", sellerName: "Linear Orbit", sellerUrl: "https://linear.app/x", artworkUrl100: "https://evil.example/x.png" }, { trackName: "Backgrounds for Linear", sellerName: "Addon", sellerUrl: "https://addon.example" }, { trackName: "Linear Algebra", sellerName: "Maths Co", sellerUrl: "https://maths.example" }] })) as unknown as typeof fetch;
 
 test("a shared name lists every brand once, and skips parked domains", async () => {
   const c = await findCandidates("linear", [], { get, f });
   const sites = c.map((x) => x.site);
   assert.ok(sites.includes("linear.app") && sites.includes("linear.com") && !sites.includes("linear.io"), JSON.stringify(c));
-  assert.ok(sites.includes("maths.example"));
+  assert.ok(sites.includes("maths.example") && !sites.includes("addon.example"));
   assert.equal(new Set(c.map((x) => x.name + x.site)).size, c.length);
   assert.ok(c.every((x) => !x.icon), "icons only from Apple");
 });

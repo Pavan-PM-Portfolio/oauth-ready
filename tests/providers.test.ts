@@ -70,6 +70,12 @@ test("mistakes made on real docs stay fixed", () => {
   assert.ok(!kinds("For newly created OAuth apps, no API access is granted until scopes are explicitly requested and approved.").includes("review"));
   assert.ok(!kinds("The OAuth client is approved and has an owner.").includes("review"));
   assert.deepEqual(kinds("While pending, the client can only be used by the client owner for testing and other users cannot authorize with it."), ["review"]);
+  for (const x of ["To access this information, apps must decode and verify the JWTs.", "Because the parts don\u2019t reach user files, using them doesn\u2019t require production approval like other permissions do."]) assert.ok(!kinds(x).includes("review"), x);
+  assert.ok(!kinds("allows your app to upload/update builds for a user's applications - only available to approved partners").includes("restricted"));
+  assert.ok(!kinds("If the Security Review team determines the requested scope is not necessary for your app, they may reject the scope request.").includes("open"));
+  assert.deepEqual(kinds("If your app will only be used by app users who have a role on the app itself, App Review is not required."), ["review"]);
+  assert.equal(waitIn("If the process is not completed within 60 days, all calls to endpoints will be subjected to verification checks."), null);
+  assert.equal(waitIn("If after two weeks you haven\u2019t applied for approval, linking is frozen within 14 days."), null);
   const both = extract([{ url: "https://docs.a.com/publish", title: "Publish", links: [], text: "You can re-publish unpublished apps at a later date, though it will need to be fully reviewed again before being published.\nPublic apps can be used by anyone with an account and must be reviewed and approved by us." }]);
   assert.match(both[0].sentence, /^Public apps/);
 });

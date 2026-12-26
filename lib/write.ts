@@ -50,7 +50,7 @@ export function writeGuide(name: string, website: string, hits: Hit[], ep: { aut
       who: s(cap, none("a limit on early users")),
       unlock: "Ask a few real users to connect, and watch for admin approval on their side.",
       handsOnMinutes: [60, 180],
-      waitDays: gate === "restricted" || gate === "unknown" ? null : [0, 0],
+      waitDays: cap || gate === "none" || gate === "listing" ? [0, 0] : null,
       waitNote: cap ? "No wait until you reach the cap." : none("early-stage limits"),
       claimIds: cite(cap),
     },

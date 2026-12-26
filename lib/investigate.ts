@@ -1,5 +1,5 @@
 import { mapLimit, parsePage, safeFetch, scoreLink, siteOf, type Fetcher, type Page } from "./crawl.ts";
-import { endpoints, extract } from "./extract.ts";
+import { endpoints, extract, isMcp } from "./extract.ts";
 import { known } from "./known.ts";
 import { probe } from "./probe.ts";
 import { checkClaims, pageKey, problemsWith } from "./verify.ts";
@@ -76,10 +76,12 @@ export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> 
   };
   want(start, url ? 100 : 40);
   for (const h of [`developers.${site}`, `developer.${site}`, `docs.${site}`, `api.${site}`, site]) want(`https://${h}/llms.txt`, 60);
+  want(`https://${site}/docs/llms.txt`, 55);
+  want(`https://${site}/docs`, 44);
   for (const h of [`developers.${site}`, `developer.${site}`, `docs.${site}`, `dev.${site}`]) want(`https://${h}/`, 50);
   want(`https://${site}/developers`, 45);
   const meta: string[] = [];
-  for (const h of [site, `api.${site}`, `auth.${site}`, `mcp.${site}`]) meta.push(`https://${h}/.well-known/oauth-authorization-server`);
+  for (const h of [site, `api.${site}`, `auth.${site}`]) meta.push(`https://${h}/.well-known/oauth-authorization-server`);
 
   let ep: { authorizeUrl: string | null; tokenUrl: string | null } = { authorizeUrl: null, tokenUrl: null };
   const metaJob = mapLimit(meta, 4, async (u) => {
@@ -87,7 +89,7 @@ export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> 
     if (!r || r.status !== 200) return;
     try {
       const j = JSON.parse(r.body);
-      if (typeof j.authorization_endpoint === "string" && typeof j.token_endpoint === "string" && !ep.authorizeUrl) {
+      if (typeof j.authorization_endpoint === "string" && typeof j.token_endpoint === "string" && !ep.authorizeUrl && !isMcp(j.authorization_endpoint)) {
         ep = { authorizeUrl: j.authorization_endpoint, tokenUrl: j.token_endpoint };
         emit({ type: "found", text: "Published OAuth settings", url: u });
       }
@@ -102,14 +104,19 @@ export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> 
       if (!r || r.status !== 200 || !r.body || pages.size >= maxPages || pages.has(pageKey(r.url)) || have.has(crawlKey(r.url))) return;
       if (isLogin(r.url)) return;
       if (!related(new URL(r.url).hostname) && !url) return;
-      const p = parsePage(r.url, r.type, r.body);
+      let p = parsePage(r.url, r.type, r.body);
+      if (p.text.length <= 200 && !/\.(md|txt)$/.test(new URL(r.url).pathname)) {
+        // Pages drawn by scripts are often also published as Markdown at the same address.
+        const md = await get(r.url.split(/[?#]/)[0].replace(/\/$/, "") + ".md").catch(() => null);
+        if (md?.status === 200 && !/<html/i.test(md.body.slice(0, 500))) p = { ...parsePage(md.url, md.type, md.body), url: md.url };
+      }
       const isIndex = /llms\.txt$/.test(r.url);
       if (isIndex && /<html/i.test(r.body.slice(0, 500))) return;
       if (!isIndex && p.text.length > 200) {
-        pages.set(pageKey(r.url), p);
+        pages.set(pageKey(p.url), p);
         have.add(crawlKey(r.url));
         bodies.push(r.body.replace(/&amp;/g, "&").replace(/\\u002F/gi, "/"));
-        emit({ type: "page", url: r.url, title: p.title });
+        emit({ type: "page", url: p.url, title: p.title });
       }
       for (const l of p.links) {
         const host = new URL(l.url).hostname;

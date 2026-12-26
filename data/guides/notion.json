@@ -1,0 +1,244 @@
+{
+  "slug": "notion",
+  "name": "Notion",
+  "website": "https://www.notion.com",
+  "supportsOAuth": true,
+  "summary": "You can connect any Notion workspace the same day. Being listed in their Marketplace is optional and separate from OAuth.",
+  "gate": "none",
+  "milestones": [
+    {
+      "id": "build",
+      "title": "Your own workspace connects",
+      "who": "You",
+      "unlock": "Create a public connection and run the consent screen once.",
+      "handsOnMinutes": [
+        30,
+        60
+      ],
+      "waitDays": [
+        0,
+        0
+      ],
+      "waitNote": "Nothing to wait for.",
+      "claimIds": [
+        "c1"
+      ]
+    },
+    {
+      "id": "pilot",
+      "title": "First customers",
+      "who": "Any workspace you share the link with",
+      "unlock": "Choose Any workspace as the installation scope when you create the connection.",
+      "handsOnMinutes": [
+        30,
+        60
+      ],
+      "waitDays": [
+        0,
+        0
+      ],
+      "waitNote": "Nothing to wait for.",
+      "claimIds": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "Anyone can connect",
+      "who": "Any workspace",
+      "unlock": "Nothing more is needed. Submit a Marketplace listing only if you want people to discover you there.",
+      "handsOnMinutes": [
+        0,
+        120
+      ],
+      "waitDays": [
+        0,
+        0
+      ],
+      "waitNote": "No approval step for OAuth. An optional listing gets a reply in 5 to 10 business days.",
+      "claimIds": [
+        "c2",
+        "c3"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "text": "For the optional listing, the installation scope has to be Any workspace.",
+      "claimIds": [
+        "c4"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Create a public connection",
+      "detail": "In Notion's developer portal, create a connection and choose Any workspace as the installation scope. An internal connection only works in one workspace.",
+      "owner": "you",
+      "milestone": "build",
+      "minutes": 10,
+      "link": "https://developers.notion.com/guides/get-started/public-connections",
+      "ifBlocked": "If you picked the wrong scope, start a new connection rather than building further on this one.",
+      "claimIds": [
+        "c1"
+      ]
+    },
+    {
+      "title": "Add your redirect address",
+      "detail": "Enter the exact https address that should receive the temporary code. Notion sends people back there after they approve.",
+      "owner": "you",
+      "milestone": "build",
+      "minutes": 5,
+      "link": "https://developers.notion.com/guides/get-started/authorization",
+      "ifBlocked": "A mismatch, even a trailing slash, stops the flow. Copy it from your code.",
+      "claimIds": [
+        "c5"
+      ]
+    },
+    {
+      "title": "Build the consent link and token exchange",
+      "detail": "Send people to the authorize address with response_type=code and owner=user. Swap the code on your server using HTTP Basic, with the client ID and secret as the credentials.",
+      "owner": "agent",
+      "milestone": "build",
+      "minutes": 40,
+      "link": "https://developers.notion.com/guides/get-started/authorization",
+      "ifBlocked": "invalid_client usually means the secret was sent in the body instead of the Basic header.",
+      "claimIds": [
+        "c6"
+      ]
+    },
+    {
+      "title": "Handle page access",
+      "detail": "People choose which pages to share during consent, so your product may see far less than the whole workspace. Show an empty state that explains how to add more pages.",
+      "owner": "agent",
+      "milestone": "pilot",
+      "minutes": 30,
+      "link": "https://developers.notion.com/guides/get-started/public-connections",
+      "ifBlocked": "If a search returns nothing, the person probably shared no pages. Ask them to connect again and pick some.",
+      "claimIds": [
+        "c7"
+      ]
+    },
+    {
+      "title": "Save the new refresh token every time",
+      "detail": "Each refresh returns a new access token and a new refresh token. Replace both together.",
+      "owner": "agent",
+      "milestone": "pilot",
+      "minutes": 20,
+      "link": "https://developers.notion.com/guides/get-started/authorization",
+      "ifBlocked": "If two refreshes run at once, one can save an old token. Lock the refresh per account.",
+      "claimIds": [
+        "c8"
+      ]
+    }
+  ],
+  "gotchas": [
+    {
+      "title": "Empty results are usually a permissions choice",
+      "detail": "Notion shows a page picker during consent. Your app sees only what the person ticked.",
+      "claimIds": [
+        "c7"
+      ]
+    },
+    {
+      "title": "Refresh tokens change",
+      "detail": "Keeping the first refresh token will break the connection later.",
+      "claimIds": [
+        "c8"
+      ]
+    }
+  ],
+  "scopeAdvice": "Notion works with capabilities and picked pages rather than a long scope list. Neither adds an approval step.",
+  "scopeClaimIds": [],
+  "unknowns": [
+    "Is there a cap on how many workspaces can connect before a listing?",
+    "How long do access tokens last?"
+  ],
+  "authorizeUrl": "https://api.notion.com/v1/oauth/authorize",
+  "tokenUrl": "https://api.notion.com/v1/oauth/token",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "A connection for other people's workspaces uses the Any workspace installation scope.",
+      "url": "https://developers.notion.com/guides/get-started/public-connections",
+      "quote": "Choose Any workspace as the installation scope",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:47.073Z"
+    },
+    {
+      "id": "c2",
+      "text": "OAuth works without a Marketplace listing.",
+      "url": "https://developers.notion.com/guides/get-started/marketplace-listing",
+      "quote": "your connection can be used via its OAuth flow without being listed",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:49.856Z"
+    },
+    {
+      "id": "c3",
+      "text": "Listing submissions get a reply in 5 to 10 business days.",
+      "url": "https://developers.notion.com/guides/get-started/marketplace-listing",
+      "quote": "expect to hear back from our team within 5-10 business days via email",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:49.856Z"
+    },
+    {
+      "id": "c4",
+      "text": "Only connections open to any workspace can be listed.",
+      "url": "https://developers.notion.com/guides/get-started/marketplace-listing",
+      "quote": "Only public connections with an installation scope of Any workspace can be listed on the Marketplace",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:49.856Z"
+    },
+    {
+      "id": "c5",
+      "text": "Notion returns people to your redirect address with a temporary code.",
+      "url": "https://developers.notion.com/guides/get-started/public-connections",
+      "quote": "Notion redirects them to your redirect URI with a temporary authorization code",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:49.856Z"
+    },
+    {
+      "id": "c6",
+      "text": "The token request uses HTTP Basic.",
+      "url": "https://developers.notion.com/guides/get-started/authorization",
+      "quote": "The request is authorized using HTTP Basic Authentication",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:51.269Z"
+    },
+    {
+      "id": "c7",
+      "text": "People choose which pages to share.",
+      "url": "https://developers.notion.com/guides/get-started/public-connections",
+      "quote": "users choose which pages to grant access to during the authorization flow",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:51.269Z"
+    },
+    {
+      "id": "c8",
+      "text": "Refreshing gives you a new refresh token too.",
+      "url": "https://developers.notion.com/guides/get-started/authorization",
+      "quote": "will generate a new access token and a new refresh token",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:51.269Z"
+    }
+  ],
+  "origin": "library",
+  "createdAt": "2026-12-24T13:58:06.000Z",
+  "tests": [],
+  "writer": "person",
+  "pagesRead": [
+    {
+      "url": "https://developers.notion.com/guides/get-started/public-connections",
+      "title": "developers.notion.com/guides/get-started/public-connections"
+    },
+    {
+      "url": "https://developers.notion.com/guides/get-started/marketplace-listing",
+      "title": "developers.notion.com/guides/get-started/marketplace-listing"
+    },
+    {
+      "url": "https://developers.notion.com/guides/get-started/authorization",
+      "title": "developers.notion.com/guides/get-started/authorization"
+    }
+  ]
+}

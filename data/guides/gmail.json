@@ -1,0 +1,356 @@
+{
+  "slug": "gmail",
+  "name": "Gmail",
+  "website": "https://mail.google.com",
+  "supportsOAuth": true,
+  "summary": "Testing starts today, but reading people's email for real needs Google's restricted scope verification and a yearly security assessment. If you only send email, you avoid the hardest part.",
+  "gate": "review",
+  "milestones": [
+    {
+      "id": "build",
+      "title": "Your own inbox connects",
+      "who": "You",
+      "unlock": "Create a Google Cloud project, consent screen and OAuth client.",
+      "handsOnMinutes": [
+        45,
+        90
+      ],
+      "waitDays": [
+        0,
+        0
+      ],
+      "waitNote": "Nothing to wait for.",
+      "claimIds": []
+    },
+    {
+      "id": "pilot",
+      "title": "Up to 100 named test users",
+      "who": "100 people you list by hand, who must reconnect every 7 days",
+      "unlock": "Stay in Testing status and add each person's address.",
+      "handsOnMinutes": [
+        30,
+        60
+      ],
+      "waitDays": [
+        0,
+        0
+      ],
+      "waitNote": "No wait, but every authorisation ends after seven days.",
+      "claimIds": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "id": "launch",
+      "title": "Anyone can connect",
+      "who": "Any Google account",
+      "unlock": "Pass brand verification, restricted scope verification and a security assessment.",
+      "handsOnMinutes": [
+        1200,
+        3600
+      ],
+      "waitDays": [
+        42,
+        49
+      ],
+      "waitNote": "Google estimates 6 weeks for restricted scopes and says that is not guaranteed. We do not know if the assessor's own time is included.",
+      "claimIds": [
+        "c3",
+        "c4",
+        "c5"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "text": "Proof that you own your domain, through Search Console.",
+      "claimIds": [
+        "c6"
+      ]
+    },
+    {
+      "text": "A privacy policy on the same domain as your home page.",
+      "claimIds": [
+        "c7"
+      ]
+    },
+    {
+      "text": "A video showing consent and how each scope is used.",
+      "claimIds": [
+        "c8"
+      ]
+    },
+    {
+      "text": "A security assessment by a Google-approved assessor, at least every 12 months.",
+      "claimIds": [
+        "c5",
+        "c9"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Choose scopes before you write code",
+      "detail": "Sending needs gmail.send, which is sensitive. Reading, drafting or changing mail uses restricted scopes and brings in the security assessment.",
+      "owner": "you",
+      "milestone": "build",
+      "minutes": 30,
+      "link": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "ifBlocked": "If you need only a few messages, ask whether forwarding or a send-only version would do for launch.",
+      "claimIds": [
+        "c10"
+      ]
+    },
+    {
+      "title": "Create the project and consent screen",
+      "detail": "Create a Google Cloud project, turn on the Gmail API, fill in the consent screen and create a web OAuth client.",
+      "owner": "you",
+      "milestone": "build",
+      "minutes": 30,
+      "link": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "ifBlocked": "Use a separate project for testing. The new-user cap on a project can never be reset.",
+      "claimIds": [
+        "c11"
+      ]
+    },
+    {
+      "title": "Build consent and refresh",
+      "detail": "Ask for offline access, swap the code on your server and handle an ended refresh token by asking the person to reconnect.",
+      "owner": "agent",
+      "milestone": "build",
+      "minutes": 60,
+      "link": null,
+      "ifBlocked": "invalid_grant after exactly a week means you are still in Testing status. It is not a bug in your code.",
+      "claimIds": [
+        "c2"
+      ]
+    },
+    {
+      "title": "Add your pilot users",
+      "detail": "Add each address as a test user, up to 100.",
+      "owner": "you",
+      "milestone": "pilot",
+      "minutes": 15,
+      "link": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "ifBlocked": "Build a one-tap reconnect, because each person has to approve again every seven days.",
+      "claimIds": [
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "title": "Verify your domain and brand",
+      "detail": "Verify the domain in Search Console and complete brand verification first, which usually takes 2 to 3 business days.",
+      "owner": "you",
+      "milestone": "launch",
+      "minutes": 60,
+      "link": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "ifBlocked": null,
+      "claimIds": [
+        "c4",
+        "c6"
+      ]
+    },
+    {
+      "title": "Write the scope reasons and record the video",
+      "detail": "Explain why narrower scopes will not work, and record the whole consent flow and each scope in use.",
+      "owner": "agent",
+      "milestone": "launch",
+      "minutes": 240,
+      "link": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "ifBlocked": "Use the same app name and scopes in the video as on the consent screen.",
+      "claimIds": [
+        "c8"
+      ]
+    },
+    {
+      "title": "Move the app to production",
+      "detail": "Select Publish app so people outside your test list can use it. Until you are verified, they see a warning and count towards the 100-user cap.",
+      "owner": "you",
+      "milestone": "launch",
+      "minutes": 10,
+      "link": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "ifBlocked": "Publishing also ends the seven-day limit on new authorisations, but do not invite the public before verification.",
+      "claimIds": [
+        "c12",
+        "c11"
+      ]
+    },
+    {
+      "title": "Submit, then book the assessment",
+      "detail": "Submit for verification, then work with an approved assessor.",
+      "owner": "you",
+      "milestone": "launch",
+      "minutes": 600,
+      "link": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "ifBlocked": "Ask two assessors for price and dates early. Google does not charge for this, but the assessor may.",
+      "claimIds": [
+        "c3",
+        "c5"
+      ]
+    }
+  ],
+  "gotchas": [
+    {
+      "title": "The seven-day trap",
+      "detail": "In Testing, refresh tokens end after a week. Many teams spend days hunting for a bug that is a setting.",
+      "claimIds": [
+        "c2"
+      ]
+    },
+    {
+      "title": "The 100-user cap is for life",
+      "detail": "It covers the whole life of the project and cannot be reset, so do not spend it on demos.",
+      "claimIds": [
+        "c11"
+      ]
+    },
+    {
+      "title": "Approval is yearly",
+      "detail": "The security assessment repeats at least every 12 months.",
+      "claimIds": [
+        "c9"
+      ]
+    }
+  ],
+  "scopeAdvice": "This choice decides your launch date. gmail.send is sensitive, with about 10 business days of review by Google's estimate. gmail.readonly, gmail.modify and gmail.compose are restricted, which adds the security assessment.",
+  "scopeClaimIds": [
+    "c10",
+    "c13"
+  ],
+  "unknowns": [
+    "What will the approved assessor charge for an app of this size?",
+    "Does the 6 week estimate include the assessor's work?"
+  ],
+  "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+  "tokenUrl": "https://oauth2.googleapis.com/token",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Testing allows 100 listed users.",
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "are limited to up to 100 test users listed in the OAuth consent screen",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:28.672Z"
+    },
+    {
+      "id": "c2",
+      "text": "Test authorisations last seven days.",
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "Authorizations by a test user will expire seven days from the time of consent",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:28.672Z"
+    },
+    {
+      "id": "c3",
+      "text": "Google estimates 6 weeks, not guaranteed.",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "6 weeks * Please note that these estimates are not guaranteed",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:29.272Z"
+    },
+    {
+      "id": "c4",
+      "text": "Brand verification comes first.",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "all apps must complete the brand verification step first, which typically takes 2-3 business days",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:32.612Z"
+    },
+    {
+      "id": "c5",
+      "text": "A security assessment is needed.",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "must go through a security assessment from Google-empanelled security assessors",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:32.612Z"
+    },
+    {
+      "id": "c6",
+      "text": "Domains are verified in Search Console.",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Verify ownership of your project's authorized domains within the Google Search Console",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:32.612Z"
+    },
+    {
+      "id": "c7",
+      "text": "The privacy policy must share your home page's domain.",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "hosted within the same domain as your application's home page",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:32.612Z"
+    },
+    {
+      "id": "c8",
+      "text": "A full video is needed.",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Prepare a video that fully demonstrates how a user initiates and grants access to the requested scopes",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:32.612Z"
+    },
+    {
+      "id": "c9",
+      "text": "The assessment repeats every 12 months.",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "complete a security assessment at least every 12 months",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:32.612Z"
+    },
+    {
+      "id": "c10",
+      "text": "Handling restricted data on servers brings in the assessment.",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "quote": "If you store restricted scope data on servers (or transmit), then you must go through a security assessment",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:33.632Z"
+    },
+    {
+      "id": "c11",
+      "text": "The user cap can never be reset.",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "the user cap applies over the entire lifetime of the project, and it cannot be reset or changed",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:29.272Z"
+    },
+    {
+      "id": "c12",
+      "text": "Publishing moves the project to production.",
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "quote": "considered In production after selecting the Publish app button",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:29.272Z"
+    },
+    {
+      "id": "c13",
+      "text": "Google estimates 10 business days for sensitive scopes.",
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "quote": "minimum scope requirements, to protect user data per the Google API policy and the Additional Requirements for Specific API Scopes. 10 Business days",
+      "status": "verified",
+      "checkedAt": "2026-12-24T14:00:29.272Z"
+    }
+  ],
+  "origin": "library",
+  "createdAt": "2026-12-24T13:58:06.000Z",
+  "tests": [],
+  "writer": "person",
+  "pagesRead": [
+    {
+      "url": "https://support.google.com/cloud/answer/15549945?hl=en",
+      "title": "support.google.com/cloud/answer/15549945?hl=en"
+    },
+    {
+      "url": "https://support.google.com/cloud/answer/13463817?hl=en",
+      "title": "support.google.com/cloud/answer/13463817?hl=en"
+    },
+    {
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "title": "developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification"
+    },
+    {
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "title": "developers.google.com/workspace/gmail/api/auth/scopes"
+    }
+  ]
+}

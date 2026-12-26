@@ -57,11 +57,19 @@ This is why quote matching runs in the product and not only in my notes.
 
 ## How a live guide is made
 
-`lib/investigate.ts` finds the site (`lib/known.ts` lists where about 40 popular apps keep their docs), reads `llms.txt`, developer subdomains and the most relevant links (18 pages at most, about 50 seconds), then `lib/extract.ts` picks sentences, `lib/probe.ts` calls the consent and token addresses without credentials, `lib/write.ts` fills the guide and `lib/verify.ts` matches every quote.
+`lib/investigate.ts` finds the site (`lib/known.ts` lists where about 45 popular apps keep their docs), reads `llms.txt`, developer subdomains and the most relevant links (18 pages at most, about 50 seconds), then `lib/extract.ts` picks sentences, `lib/probe.ts` calls the consent and token addresses without credentials, `lib/write.ts` fills the guide and `lib/verify.ts` matches every quote.
 
 Web addresses come from pages we do not control, so each request and redirect must be https, on the standard port, and resolve to a public address.
 
 A second AI agent that had not built the app then reviewed it, using eight made-up providers. It found that the first version could call a partner-only API "ready the same day". Those eight sites are now tests in `tests/providers.test.ts`.
+
+## What happened on real sites
+
+I ran the live agent on 30 apps it had no ready-made guide for (`Try apps` in GitHub Actions, or `npm run try`). It takes about 1 to 25 seconds. Four gave no guide (Todoist, Front, Loom, Razorpay), and the app says so.
+
+The first run found every quote and still got several answers wrong. Zoom showed "13 weeks" because a deadline for developers looked like a review time. Figma looked partner-only because of an unrelated enterprise feature. Miro looked ready the same day because of a sentence about code merged "without approval". Each one is now a test. The rule I took from this: only a clear statement may decide the gate, and everything else is "Approval path unclear".
+
+Claude reviewed these results by reading the quotes behind each conclusion. They were not all checked against the full docs, so expect some guides to be cautious or incomplete.
 
 ## Limitations
 

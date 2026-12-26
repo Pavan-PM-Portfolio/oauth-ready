@@ -80,6 +80,7 @@ test("mistakes made on real docs stay fixed", () => {
   assert.ok(!kinds("Log significant events, such as PRs being merged without approval, admin actions like modifying users, and apps that are installed.").includes("open"));
   assert.ok(!kinds("Review of a submission can take 8-10 business days.", "https://www.a.com/help/us-toll-free-verification.md").includes("wait"));
   assert.ok(!kinds("All apps must complete the brand verification step first, which typically takes 2-3 business days.").includes("wait"));
+  for (const x of ["If you are building an MCP client, you can connect without a review by using a metadata document.", "Once it is approved, you can edit your app any time without approval process."]) assert.ok(!kinds(x).includes("open"), x);
   assert.deepEqual(kinds("Any workspace can install your app without approval from us."), ["open"]);
   const both = extract([{ url: "https://docs.a.com/publish", title: "Publish", links: [], text: "You can re-publish unpublished apps at a later date, though it will need to be fully reviewed again before being published.\nPublic apps can be used by anyone with an account and must be reviewed and approved by us." }]);
   assert.match(both[0].sentence, /^Public apps/);

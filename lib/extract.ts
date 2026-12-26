@@ -104,7 +104,7 @@ export function extract(pages: Page[]): Hit[] {
       const r = RULES.find(([k, a, b]) => {
         if (!a.test(s) || (b && !b.test(s))) return false;
         if ((k === "open" || k === "cap") && TEST_ONLY.test(s)) return false;
-        if (k === "open" && (ONLY_YOU.test(s) || /\btokens?\b|\bprivate\b/i.test(s) || /\b(cannot|can't|may (cause|fail)|errors?|will fail|not (be )?(able|allowed|possible))\b/i.test(s))) return false;
+        if (k === "open" && (ONLY_YOU.test(s) || /^(if|once|when|after)\b|\bmcp\b|\bedit(ing)?\b|\bupdat(e|ing)\b/i.test(s) || /\btokens?\b|\bprivate\b/i.test(s) || /\b(cannot|can't|may (cause|fail)|errors?|will fail|not (be )?(able|allowed|possible))\b/i.test(s))) return false;
         // Sales partner programmes have their own entry rules, which say nothing about OAuth.
         // A table cell or a cut-off line has lost the words that say what it applies to.
         if (GATES.has(k) && !/^["'(A-Z0-9].*[.!]["')]?$/.test(s)) return false;

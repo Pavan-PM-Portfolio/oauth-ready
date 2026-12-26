@@ -23,10 +23,9 @@ if (arg === "hints") {
       const g = await investigate(app);
       const v = verdict(g);
       await say(`## ${app}: ${v.label}, ${v.time} (gate ${g.gate}, ${((Date.now() - t) / 1000).toFixed(1)} s, ${g.claims.filter((c) => c.status === "verified").length}/${g.claims.length} quotes)`);
-      await say(g.milestones.map((m) => `- ${m.id}: ${m.who} | ${m.waitNote} | ${JSON.stringify(m.waitDays)} | ${m.unlock}`).join("\n"));
+      await say(g.milestones.slice(1).map((m) => `- ${m.id}: ${m.who} | ${m.waitNote} | ${JSON.stringify(m.waitDays)} | ${m.unlock}`).join("\n"));
       await say(`Endpoints: ${g.tests.map((x) => `${x.url} ${x.ok}`).join(" ; ") || "none"}`);
       await say("Quotes:\n" + g.claims.map((c) => `- ${c.quote} (${c.url})`).join("\n"));
-      await say("Pages: " + g.pagesRead!.map((p) => p.url).join(" "));
     } catch (e) {
       await say(`## ${app}: no guide (${((Date.now() - t) / 1000).toFixed(1)} s)\n${e instanceof NotFound ? e.message : String(e)}`);
     }

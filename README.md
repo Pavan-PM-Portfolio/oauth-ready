@@ -57,7 +57,7 @@ This is why quote matching runs in the product and not only in my notes.
 
 ## How a live guide is made
 
-`lib/investigate.ts` finds the site, reads `llms.txt`, developer subdomains and the most relevant links (18 pages at most, about 50 seconds), then `lib/extract.ts` picks sentences, `lib/probe.ts` calls the consent and token addresses without credentials, `lib/write.ts` fills the guide and `lib/verify.ts` matches every quote.
+`lib/investigate.ts` finds the site (`lib/known.ts` lists where about 40 popular apps keep their docs), reads `llms.txt`, developer subdomains and the most relevant links (18 pages at most, about 50 seconds), then `lib/extract.ts` picks sentences, `lib/probe.ts` calls the consent and token addresses without credentials, `lib/write.ts` fills the guide and `lib/verify.ts` matches every quote.
 
 Web addresses come from pages we do not control, so each request and redirect must be https, on the standard port, and resolve to a public address.
 

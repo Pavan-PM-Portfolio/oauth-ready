@@ -9,6 +9,7 @@
     "start": "next start",
     "test": "tsx --test tests/*.test.ts",
     "verify": "tsx scripts/verify-library.ts",
+    "try": "tsx scripts/try-apps.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

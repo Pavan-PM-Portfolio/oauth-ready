@@ -1,6 +1,8 @@
 # OAuth Ready
 
-Look up an app and see what it takes to get an OAuth app ready for real users: the work, the wait, who can connect at each stage, and what to do next. If the app is not in the library, an agent reads its developer docs and writes a shareable guide while you watch.
+Ask for an app and see what it takes to get an OAuth app ready for real users: whether you need your own, the work, the wait, and the next step. If there is no guide yet, an agent reads the app's developer docs and writes a shareable one while you watch.
+
+**Live:** https://oauth-ready-five.vercel.app
 
 Built for the Composio APM (integrations) take-home.
 
@@ -21,6 +23,8 @@ Optional settings are in `.env.example`. Supabase keeps generated share links al
 
 "How hard is OAuth for app X?" has no single answer, because it depends on **who needs to connect**. Gmail is ready in an hour for you, needs a weekly reconnect for 100 named testers, and takes more than six weeks for everyone else. Teams get hurt when they plan for the first and promise the third.
 
+There is an earlier question too: **do you need your own OAuth app at all?** Composio [lists managed apps for 159 services](https://docs.composio.dev/toolkits/managed-auth). A team can connect users through one today and go through its own approval in parallel, so guides ask this first.
+
 So every guide is built around three points: your own account, your first customers, and anyone. Each shows its cap, the hands-on time and the wait on the provider.
 
 ## Key decisions
@@ -30,6 +34,10 @@ So every guide is built around three points: your own account, your first custom
 3. **"Not published" is an answer.** Missing timelines are never estimated. They become questions, with an email you can copy to the provider.
 4. **Every step has an owner.** Logins, legal terms, identity checks and submissions belong to a person. "Copy for your agent" exports the guide with that boundary marked.
 5. **No paid AI needed.** The investigator finds docs, ranks pages, pulls out sentences about limits, reviews and waits, then fills a guide using fixed rules. It costs nothing and cannot invent a quote, but it can misread one. So when the docs disagree or say too little, it answers "Approval path unclear" instead of guessing. A strong model would judge better.
+
+6. **One thing on screen at a time.** A guide opens on a single step with its owner, its time and what to do if it goes wrong. Access, launch date and sources sit in tabs.
+7. **Ask which app you mean.** Different companies share names, so a search lists the products behind likely web addresses and Apple's public app search. Choosing linear.com never loads the docs of linear.app.
+8. **Agents are users too.** Guides are available over MCP at `/mcp`, and as text or JSON.
 
 ## What the library covers
 
@@ -76,6 +84,9 @@ Claude reviewed these results by reading the quotes behind each conclusion. They
 - Docs that need JavaScript to show their text cannot be read. The app says so and asks for a direct address.
 - The rules read English and can miss a requirement that is worded unusually. A matched quote proves the words exist, not that they were understood correctly.
 - The address check happens just before the request, so a DNS change in between is a small remaining risk.
+- The managed app list is a copy taken on 26 December 2026. It can go out of date.
+- The chat understands app names, websites and "compare A and B". It is not a language model.
+- A name search can miss a company whose address does not match its name. Pasting the website always works.
 - Rate limits are kept in memory, so each serverless instance counts separately.
 - Generated guides are public to anyone with the link and cannot be edited yet.
 

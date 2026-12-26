@@ -77,9 +77,10 @@ test("mistakes made on real docs stay fixed", () => {
   assert.equal(waitIn("If the process is not completed within 60 days, all calls to endpoints will be subjected to verification checks."), null);
   assert.equal(waitIn("If after two weeks you haven\u2019t applied for approval, linking is frozen within 14 days."), null);
   assert.ok(!kinds("To offer paid plans for your app or to include a badge in your listing, you must complete the publisher verification process for your organization.").includes("review"));
-  assert.ok(!kinds("Log significant events, such as PRs being merged without approval, and admin logins.").includes("open"));
+  assert.ok(!kinds("Log significant events, such as PRs being merged without approval, admin actions like modifying users, and apps that are installed.").includes("open"));
   assert.ok(!kinds("Review of a submission can take 8-10 business days.", "https://www.a.com/help/us-toll-free-verification.md").includes("wait"));
   assert.ok(!kinds("All apps must complete the brand verification step first, which typically takes 2-3 business days.").includes("wait"));
+  assert.deepEqual(kinds("Any workspace can install your app without approval from us."), ["open"]);
   const both = extract([{ url: "https://docs.a.com/publish", title: "Publish", links: [], text: "You can re-publish unpublished apps at a later date, though it will need to be fully reviewed again before being published.\nPublic apps can be used by anyone with an account and must be reviewed and approved by us." }]);
   assert.match(both[0].sentence, /^Public apps/);
 });

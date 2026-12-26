@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { investigate, NotFound } from "../lib/investigate.ts";
 import { verdict } from "../lib/score.ts";
 import { dropBlocks, parsePage, scoreLink } from "../lib/crawl.ts";
-import { waitIn } from "../lib/extract.ts";
+import { extract, waitIn } from "../lib/extract.ts";
 import { sites } from "./sites.ts";
 
 const run = (k: string) =>
@@ -56,6 +56,22 @@ test("deadlines and rolling limits are not review times", () => {
   assert.equal(waitIn("30-day limit: Wait until your earliest submission in that period falls outside the rolling 30-day window."), null);
   assert.equal(waitIn("Calls must be made within 30 days of submitting for App Review."), null);
   assert.deepEqual(waitIn("We review most submissions within 5 days."), [0, 5]);
+});
+test("mistakes made on real docs stay fixed", () => {
+  for (const s of [
+    "With the initial submission plus the 2 extensions, developers gets 90 days to complete their testing.",
+    "Once the email has been sent, business admins will have 60 days to complete the verification process.",
+  ]) assert.equal(waitIn(s), null, s);
+  assert.deepEqual(waitIn("The review process can take up to 10 weeks."), [0, 70]);
+  const kinds = (text: string, url = "https://docs.a.com/oauth") => extract([{ url, title: "OAuth", text, links: [] }]).map((h) => h.kind);
+  assert.ok(!kinds("The Developer Logs API is only available to organizations on the Enterprise plan with the Governance add-on.").includes("restricted"));
+  assert.ok(!kinds("Verification is optional, but we strongly recommend it for everyone.", "https://docs.a.com/webhooks/overview").includes("open"));
+  assert.ok(!kinds("Requesting them from a user without approval from Discord may cause errors or undocumented behavior in the OAuth2 flow.").includes("open"));
+  assert.ok(!kinds("For newly created OAuth apps, no API access is granted until scopes are explicitly requested and approved.").includes("review"));
+  assert.ok(!kinds("The OAuth client is approved and has an owner.").includes("review"));
+  assert.deepEqual(kinds("While pending, the client can only be used by the client owner for testing and other users cannot authorize with it."), ["review"]);
+  const both = extract([{ url: "https://docs.a.com/publish", title: "Publish", links: [], text: "You can re-publish unpublished apps at a later date, though it will need to be fully reviewed again before being published.\nPublic apps can be used by anyone with an account and must be reviewed and approved by us." }]);
+  assert.match(both[0].sentence, /^Public apps/);
 });
 test("a popular name starts from its docs, and a moved address falls back to a search", async () => {
   const asked: string[] = [];

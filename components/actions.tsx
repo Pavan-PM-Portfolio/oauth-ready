@@ -25,18 +25,3 @@ export function CopyButton({ text, from, label, done, icon, kind = "tonal" }: { 
   );
 }
 
-/** Progress stays in this browser. */
-export function StepCheck({ slug, i, title, children }: { slug: string; i: number; title: string; children: React.ReactNode }) {
-  const key = `done:${slug}:${i}`;
-  const [done, setDone] = useState(false);
-  useEffect(() => { try { setDone(localStorage.getItem(key) === "1"); } catch {} }, [key]);
-  return (
-    <li className={`step${done ? " done" : ""}`} id={`step-${i + 1}`}>
-      <label><span className="vh">Done: {title}</span><input type="checkbox" checked={done} onChange={(e) => {
-        setDone(e.target.checked);
-        try { e.target.checked ? localStorage.setItem(key, "1") : localStorage.removeItem(key); } catch {}
-      }} /></label>
-      <div><h3>{title}</h3>{children}</div>
-    </li>
-  );
-}

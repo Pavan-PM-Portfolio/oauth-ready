@@ -5,6 +5,7 @@
 const meta = "https://developers.facebook.com/docs";
 const google = "https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance";
 const microsoft = "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview";
+const zoho = "https://www.zoho.com/accounts/protocol/oauth.html";
 const atlassian = "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/";
 const DOCS: Record<string, string> = {
   airtable: "https://airtable.com/developers/web/api/oauth-reference",
@@ -57,6 +58,11 @@ const DOCS: Record<string, string> = {
 };
 export const known = (name: string): string | null => {
   const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return Object.hasOwn(DOCS, key) ? DOCS[key] : null;
+  if (Object.hasOwn(DOCS, key)) return DOCS[key];
+  // Product families share one set of OAuth rules.
+  if (/^google[a-z]/.test(key)) return google;
+  if (/^zoho/.test(key)) return zoho;
+  if (/^(microsoft|dynamics)|^(excel|sharepoint)$/.test(key)) return microsoft;
+  return null;
 };
 export const knownApps = Object.entries(DOCS);

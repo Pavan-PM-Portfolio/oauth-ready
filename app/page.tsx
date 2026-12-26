@@ -1,16 +1,9 @@
-import { Finder } from "@/components/finder";
-import { evidence, verdict } from "@/lib/score";
-import { library } from "@/lib/store";
+import { Chat } from "@/components/chat";
+import { library, recent } from "@/lib/store";
 
-export default async function Home() {
-  const rows = (await library())
-    .map((g) => ({ slug: g.slug, name: g.name, website: g.website, v: verdict(g), first: g.milestones[1].who, ...evidence(g) }))
-    .sort((a, b) => a.v.level - b.v.level || a.name.localeCompare(b.name));
-  return (
-    <>
-      <h1>How long until your users can connect?</h1>
-      <p className="lead">Look up an app to see what its OAuth setup really takes: the work, the wait, who can connect at each stage, and what to do next.</p>
-      <Finder rows={rows} />
-    </>
-  );
+export const dynamic = "force-dynamic";
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const p = await searchParams;
+  const names = [...(await library()), ...(await recent(40))].map((g) => ({ slug: g.slug, name: g.name }));
+  return <Chat q={typeof p.q === "string" ? p.q.slice(0, 200) : ""} fresh={p.fresh !== undefined} names={names} />;
 }

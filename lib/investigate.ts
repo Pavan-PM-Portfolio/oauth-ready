@@ -13,7 +13,7 @@ export type Event =
   | { type: "found"; text: string; url: string };
 
 export class NotFound extends Error {}
-type Deps = { fetcher?: Fetcher; emit?: (e: Event) => void; maxPages?: number; budgetMs?: number; probeFn?: typeof probe; model?: typeof improveWording };
+type Deps = { fetcher?: Fetcher; emit?: (e: Event) => void; maxPages?: number; budgetMs?: number; probeFn?: typeof probe; model?: typeof improveWording; name?: string };
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "app";
 
@@ -42,16 +42,26 @@ async function findSite(name: string, get: Fetcher): Promise<string | null> {
 const crawlKey = (u: string) => pageKey(u).replace(/(\/index)?\.md$/, "");
 const isLogin = (u: string) => /\/(log-?in|sign-?in|sign-?up)\b/i.test(new URL(u).pathname);
 
+/** linear.io is not linear.app. When a visitor names a site, use our docs address only if it belongs to that site. */
+function hintFor(name: string, url: string | null): string | null {
+  const hint = known(name);
+  if (!hint || !url) return hint;
+  const site = siteOf(new URL(url).hostname);
+  const home = siteOf(new URL(hint).hostname);
+  const key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return site === home || (site === `${key}.com` && !home.startsWith(key)) ? hint : null;
+}
+
 export async function investigate(raw: string, deps: Deps = {}): Promise<Guide> {
   const get = deps.fetcher ?? safeFetch;
   const emit = deps.emit ?? (() => {});
   const until = Date.now() + (deps.budgetMs ?? 50_000);
   const maxPages = deps.maxPages ?? 18;
   const input0 = parseInput(raw);
-  const { name } = input0;
+  const name = deps.name?.trim().slice(0, 40) || input0.name;
   // A bare home page ("zoom.us") says as little as a name, so both can use the list of docs addresses.
   const page = input0.url && new URL(input0.url).pathname !== "/" ? input0.url : null;
-  const hint = page ? null : known(name);
+  const hint = page ? null : hintFor(name, input0.url);
   const hintWorks = hint ? await get(hint).then((r) => r?.status === 200 && !!r.body, () => false) : false;
   const url = page ?? (hintWorks ? hint : input0.url);
 

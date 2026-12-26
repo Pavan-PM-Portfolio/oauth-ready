@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Guide } from "./schema.ts";
+import { known } from "./known.ts";
 
 const LIB = path.join(process.cwd(), "data/guides");
 const LOCAL = path.join(process.cwd(), ".data");
@@ -47,4 +48,36 @@ export async function saveGuide(g: Guide): Promise<void> {
   }
   await mkdir(LOCAL, { recursive: true });
   await writeFile(path.join(LOCAL, `${g.slug}.json`), JSON.stringify(g, null, 2));
+}
+
+export type Recent = Pick<Guide, "slug" | "name" | "website" | "gate" | "milestones"> & { createdAt: string };
+const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Names are typed by visitors, so list only those that match the site the guide was written from. */
+const listable = (r: Recent) => {
+  const k = key(r.name);
+  try {
+    return k.length > 1 && r.name.length < 32 && (!!known(r.name) || key(new URL(r.website).hostname).includes(k));
+  } catch {
+    return false;
+  }
+};
+
+/** The latest guide written for each app. Never fails: the page works without it. */
+export async function recent(limit = 12): Promise<Recent[]> {
+  try {
+    const d = db();
+    let all: Recent[];
+    if (d) {
+      const q = "select=slug,createdAt:created_at,name:guide->>name,website:guide->>website,gate:guide->>gate,milestones:guide->milestones&order=created_at.desc&limit=80";
+      const res = await fetch(`${d.url}?${q}`, { headers: headers(d.key), cache: "no-store", signal: AbortSignal.timeout(4000) });
+      all = res.ok ? ((await res.json()) as Recent[]) : [];
+    } else {
+      const files = (await readdir(LOCAL)).filter((f) => f.endsWith(".json"));
+      all = (await Promise.all(files.map((f) => read(LOCAL, f.slice(0, -5))))).filter((g): g is Guide => !!g).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    }
+    const seen = new Set((await library()).map((g) => key(g.name)));
+    return all.filter((r) => listable(r) && !seen.has(key(r.name)) && !!seen.add(key(r.name))).slice(0, limit);
+  } catch {
+    return [];
+  }
 }

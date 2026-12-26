@@ -71,13 +71,17 @@ export async function findCandidates(q: string, library: { slug: string; name: s
   const out: Candidate[] = [];
   const main = [...lib, ...family].find((c) => key(c.name) === k);
   for (const c of [...lib, ...family]) if (!out.some((o) => key(o.name) === key(c.name))) out.push(c);
+  const home = main?.site;
   for (const { body, ...c } of sites) {
     // The same company if this home page links to the site we know, or if its docs live under another name (Instagram).
-    const elsewhere = !!main?.site && !key(main.site).startsWith(k) && c.site === `${k}.com`;
-    const linked = !!main?.site && (body.includes(`.${main.site}`) || body.includes(`//${main.site}`));
+    const elsewhere = !!home && !key(home).startsWith(k) && c.site === `${k}.com`;
+    const linked = !!home && (body.includes(`.${home}`) || body.includes(`//${home}`));
     if (main && (elsewhere || linked || c.site === main.site)) {
-      if (!main.slug) main.about = c.about;
-      main.site = c.site;
+      // Show the company's main address, not a side site that happens to link to it.
+      if (c.site === `${k}.com` || c.site === home) {
+        if (!main.slug) main.about = c.about;
+        main.site = c.site;
+      }
     } else if (!out.some((o) => o.site === c.site)) out.push(c);
   }
   let extra = 0;

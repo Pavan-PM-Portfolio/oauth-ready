@@ -26,7 +26,7 @@ export function writeGuide(name: string, website: string, hits: Hit[], ep: { aut
   const summaries: Record<GuideInput["gate"], string> = {
     none: `${name} appears to let you create an OAuth app and connect other people's accounts without waiting for approval. Check the optional listing rules only if you want to appear in their directory.`,
     listing: `You can start with ${name} straight away, but the number of accounts is capped until your app is listed. Plan the listing review into your launch date.`,
-    review: `${name} reviews apps before they are open to everyone, so build first and treat the review as a separate project. ${wait ? "They publish how long it takes." : "They do not publish how long it takes."}`,
+    review: `${name} reviews apps before they are open to everyone, so build first and treat the review as a separate project. ${wait ? "They publish how long it takes." : "We found no published review time in the pages we read."}`,
     restricted: `${name} limits who can get this access, so confirm you qualify before you build. Everything after that depends on their decision.`,
     unknown: mixed ? `${name}'s docs say one thing about needing approval in one place and something different in another. Both are quoted below, so ask them which applies to you.` : `The pages we could read explain ${name}'s OAuth setup but not whether an app needs approval. Ask them before you commit to a launch date.`,
   };

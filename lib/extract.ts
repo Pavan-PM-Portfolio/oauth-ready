@@ -23,7 +23,8 @@ const TOPIC = /\b(app|apps|application|applications|integration|integrations|cli
 
 const RULES: [Kind, RegExp, RegExp?][] = [
   ["noOauth", /\b((do|does) not|don't|doesn't|no) (currently |yet )?(support|offer|provide|use)( for)? oauth\b|\boauth( 2\.0)? is not (currently |yet )?(supported|available|offered)\b/i],
-  ["open", /\b(without (special |being |any |prior )?(approval|review|listed|verification)|available to all developers|(does|do) not (need|require) (a |any )?(review|approval|verification)|(listing|publishing|submission)[^.]{0,40}\bis optional)\b/i],
+  // A wrong "no approval needed" is the most costly mistake, so the sentence must say who can do what without it.
+  ["open", /\b(you|your (app|integration)|apps?|integrations?|anyone|any (user|workspace|account|developer)|developers)\b[^.]{0,60}\b(can|may|is|are)\b[^.]{0,80}\bwithout (special |being |any |prior |our |an? )*(approval|review|reviewed|approved|listed|verification)\b|\b(oauth|apps?|integrations?)\b[^.]{0,60}\bavailable to all developers\b|\b(apps?|integrations?|clients?)\b[^.]{0,40}\b(does|do) not (need|require) (to be |a |an |any |app )*(review|approval|verification|reviewed|approved)\b|\b(listing|publishing|submission)[^.]{0,40}\bis optional\b/i],
   ["open", NOT_NEEDED],
   ["restricted", /\b(only (available|open|accessible) to [^.]{0,50}(partner|registered|approved|enterprise|select)|(only|limited|restricted|exclusive)( \w+)? to [^.]{0,30}(approved|certified|registered|select|strategic) (partners?|companies|organi[sz]ations)|approved partners? only|must (be|become) an? [^.]{0,30}partner|invite[- ]only|by invitation|(join|apply to|part of) (the|our) [^.]{0,30}partner program|not (currently )?accepting new)\b/i],
   ["cap", /\b(up to|limited to|limit of|maximum of|no more than|cap(ped)? (of|at))\s+\d[\d,]*\s+(\w+[- ]){0,3}(users?|installs?|installations?|accounts?|customers?|workspaces?|organi[sz]ations?|merchants?|tenants?|stores?|shops?|teams?|sites?)\b/i],
@@ -109,7 +110,6 @@ export function extract(pages: Page[]): Hit[] {
         if (GATES.has(k) && !/^["'(A-Z0-9].*[.!]["')]?$/.test(s)) return false;
         // Rules for an optional extra, such as a paid listing or a badge.
         if (GATES.has(k) && /^to (offer|enable|include|display|earn|feature|get listed|be listed)\b/i.test(s)) return false;
-        if (k === "open" && !/\b(apps?|applications?|integrations?|clients?|oauth|listing|developers|verification|users)\b/i.test(s)) return false;
         if (GATES.has(k) && (/webhook/i.test(p.url) || NOT_A_GATE.test(s))) return false;
         if (k === "restricted" && /partners?[./]/i.test(p.url) && !/^https:\/\/(developers?|docs|api|dev)\./i.test(p.url)) return false;
         if (k === "review" && /\b(doesn't|don't|do not|does not|won't|not|without)\b[^.]{0,20}\b(requir|need|subject)/i.test(s) && !IMPLIED.test(s)) return false;

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { investigate, NotFound } from "../lib/investigate.ts";
 import { verdict } from "../lib/score.ts";
 import { dropBlocks, parsePage, scoreLink } from "../lib/crawl.ts";
+import { waitIn } from "../lib/extract.ts";
 import { sites } from "./sites.ts";
 
 const run = (k: string) =>
@@ -50,6 +51,18 @@ test("docs on a sister domain are followed", async () => {
 });
 test("never switches to another company with the same name", async () => {
   await assert.rejects(run("wrongco"), (e: Error) => e instanceof NotFound && /orbit\.com/.test(e.message));
+});
+test("deadlines and rolling limits are not review times", () => {
+  assert.equal(waitIn("30-day limit: Wait until your earliest submission in that period falls outside the rolling 30-day window."), null);
+  assert.equal(waitIn("Calls must be made within 30 days of submitting for App Review."), null);
+  assert.deepEqual(waitIn("We review most submissions within 5 days."), [0, 5]);
+});
+test("a popular name starts from its docs, and a moved address falls back to a search", async () => {
+  const asked: string[] = [];
+  const fetcher = async (u: string) => (asked.push(u), { status: 404, type: "text/html", body: "", url: u });
+  await assert.rejects(investigate("instagram", { fetcher, probeFn: async () => [] }), NotFound);
+  assert.ok(asked[0].startsWith("https://developers.facebook.com/"));
+  assert.ok(asked.includes("https://instagram.com/"));
 });
 test("hostile pages are parsed quickly", () => {
   const n = 300_000;

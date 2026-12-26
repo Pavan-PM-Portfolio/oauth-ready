@@ -68,12 +68,16 @@ export function parsePage(url: string, type: string, body: string): Page {
   if (!isHtml) {
     for (const m of body.matchAll(/\[([^\[\]]{1,160})\]\(([^()\s]{1,600})\)(?::?\s*([^\n]{0,160}))?/g)) add(m[2], `${m[1]} ${m[3] ?? ""}`);
     const title = body.match(/^#\s+(.+)$/m)?.[1] ?? url;
-    const text = body.split("```").filter((_, i) => i % 2 === 0).join("\n").replace(/!?\[([^\[\]]{0,300})\]\([^()\s]{0,600}\)/g, "$1").replace(/[*_`]{1,3}/g, "").replace(/^[#>\-\s|]+/gm, "");
+    const text = body.split("```").filter((_, i) => i % 2 === 0).join("\n").replace(/!?\[([^\[\]]{0,300})\]\([^()\s]{0,600}\)/g, "$1").replace(/[*`]{1,3}|(?<!\w)_{1,3}|_{1,3}(?!\w)/g, "")
+      // Undo hard wrapping: a line that carries on in lower case belongs to the one before it.
+      .replace(/([\w,;)])\r?\n(?=[a-z(])/g, "$1 ")
+      .replace(/^[#>\-\s|]+/gm, "");
     return { url, title, text, links };
   }
   const title = decode(body.match(/<title[^<>]{0,200}>([^<]{0,300})/i)?.[1] ?? url).replace(/\s+/g, " ").trim();
   for (const m of body.matchAll(/<a\b[^<>]{0,600}?href=["']([^"'#<>][^"'<>]{0,600})["'][^<>]{0,600}>([\s\S]{0,300}?)<\/a>/gi)) add(m[1], decode(m[2].replace(/<[^<>]+>/g, " ")).replace(/\s+/g, " "));
   const cleaned = dropBlocks(body, ["script", "style", "noscript", "svg", "nav", "footer", "template", "pre"])
+    .replace(/[\r\n]+/g, " ")
     .replace(/<\/?(p|div|li|ul|ol|h[1-6]|tr|td|th|table|section|article|header|main|br|dd|dt|blockquote)\b[^<>]*>/gi, "\n")
     .replace(/<[^<>]+>/g, "");
   const text = decode(cleaned).replace(/[^\S\n\u200b]+|\u200b/g, " ").replace(/ ?\n[ \n]*/g, "\n").trim();

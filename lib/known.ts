@@ -11,7 +11,7 @@ const DOCS: Record<string, string> = {
   asana: "https://developers.asana.com/docs/oauth",
   box: "https://developer.box.com/guides/authentication/oauth2/",
   calendly: "https://developer.calendly.com/creating-an-oauth-app",
-  canva: "https://www.canva.dev/docs/connect/authentication/",
+  canva: "https://www.canva.dev/docs/connect/",
   clickup: "https://developer.clickup.com/docs/authentication",
   confluence: "https://developer.atlassian.com/cloud/confluence/oauth-2-3lo-apps/",
   discord: "https://docs.discord.com/developers/topics/oauth2",

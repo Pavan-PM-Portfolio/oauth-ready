@@ -67,7 +67,7 @@ A second AI agent that had not built the app then reviewed it, using eight made-
 
 I ran the live agent on 30 apps it had no ready-made guide for (`Try apps` in GitHub Actions, or `npm run try`). It takes about 1 to 25 seconds. Four gave no guide (Todoist, Front, Loom, Razorpay), and the app says so.
 
-The first run found every quote and still got several answers wrong. Zoom showed "13 weeks" because a deadline for developers looked like a review time. Figma looked partner-only because of an unrelated enterprise feature. Miro looked ready the same day because of a sentence about code merged "without approval". Each one is now a test. The rule I took from this: only a clear statement may decide the gate, and everything else is "Approval path unclear".
+The first run found every quote and still got several answers wrong. Zoom showed "13 weeks" because a deadline for developers looked like a review time. Figma looked partner-only because of an unrelated enterprise feature. Miro and Vercel looked ready the same day because of sentences about code merged "without approval" and about AI clients only. Each one is now a test. The rule I took from this: only a clear statement may decide the gate, and everything else is "Approval path unclear".
 
 Claude reviewed these results by reading the quotes behind each conclusion. They were not all checked against the full docs, so expect some guides to be cautious or incomplete.
 

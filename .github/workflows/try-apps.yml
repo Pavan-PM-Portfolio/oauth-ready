@@ -1,0 +1,17 @@
+# Runs the live investigator on real apps. Results appear on the run's summary page.
+name: Try apps
+on:
+  workflow_dispatch:
+    inputs:
+      apps: { description: "Names or websites, separated by commas. Use hints to test the docs list", required: true, default: "Instagram, Zoom, Airtable, linear.app" }
+permissions: { contents: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run try -- "$APPS"
+        env: { APPS: "${{ inputs.apps }}" }

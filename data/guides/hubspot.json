@@ -184,7 +184,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
       "quote": "Your app's Client ID and Client secret will appear in the Client credentials section",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c2",
@@ -192,7 +192,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
       "quote": "you'll be limited to 25 installs. Once your app is published, you can install your app in an unlimited number of accounts",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c3",
@@ -200,7 +200,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
       "quote": "can be installed in up to 10 allowlisted accounts (not including developer test accounts)",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c4",
@@ -208,7 +208,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
       "quote": "a warning banner will appear to alert the user that the app is unverified",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c5",
@@ -216,7 +216,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
       "quote": "the HubSpot Ecosystem Quality team will complete an initial review within 10 business days",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c6",
@@ -224,7 +224,7 @@
       "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
       "quote": "are capped at 25 installs until they are listed on the HubSpot Marketplace",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c7",
@@ -232,7 +232,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
       "quote": "The entire app review and feedback process should take no more than 60 days from the time feedback",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c8",
@@ -240,7 +240,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
       "quote": "your app must have at least three active, unique installs",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     },
     {
       "id": "c9",
@@ -248,7 +248,7 @@
       "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
       "quote": "your app must use OAuth as its sole authorization method",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:00.456Z"
+      "checkedAt": "2026-12-28T11:50:41.920Z"
     }
   ],
   "origin": "library",
@@ -259,14 +259,14 @@
       "url": "https://app.hubspot.com/oauth/authorize",
       "result": "Answered HTTP 200, so the address is live.",
       "ok": true,
-      "testedAt": "2026-12-26T10:02:01.175Z"
+      "testedAt": "2026-12-28T11:50:42.297Z"
     },
     {
       "label": "Token address",
       "url": "https://api.hubapi.com/oauth/v1/token",
       "result": "Answered HTTP 400 with OAuth error \"invalid_request\", so the address is live.",
       "ok": true,
-      "testedAt": "2026-12-26T10:02:01.175Z"
+      "testedAt": "2026-12-28T11:50:42.297Z"
     }
   ],
   "writer": "person",

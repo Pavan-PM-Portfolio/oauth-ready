@@ -208,7 +208,7 @@
       "url": "https://docs.slack.dev/app-management/distribution/",
       "quote": "Click Activate Public Distribution. Once distribution is enabled, you'll get access to an embeddable Add to Slack button",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c2",
@@ -216,7 +216,7 @@
       "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
       "quote": "allow 1 request per minute and will return a maximum of 15 objects per request",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c3",
@@ -224,7 +224,7 @@
       "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
       "quote": "apply only to applications that are commercially distributed outside of the Marketplace",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c4",
@@ -232,7 +232,7 @@
       "url": "https://docs.slack.dev/app-management/distribution/",
       "quote": "Administrators can then screen these requests and selectively approve apps for installation",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c5",
@@ -240,7 +240,7 @@
       "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
       "quote": "takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c6",
@@ -248,7 +248,7 @@
       "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
       "quote": "Your app has been installed on 10 or more active workspaces",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c7",
@@ -256,7 +256,7 @@
       "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
       "quote": "A short video demo is required for new submissions",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c8",
@@ -264,7 +264,7 @@
       "url": "https://docs.slack.dev/app-management/distribution/",
       "quote": "Your app must support SSL for all of the following URLs",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c9",
@@ -272,7 +272,7 @@
       "url": "https://docs.slack.dev/authentication/installing-with-oauth",
       "quote": "That's your temporary authorization code, which expires after ten minutes",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     },
     {
       "id": "c10",
@@ -280,7 +280,7 @@
       "url": "https://docs.slack.dev/authentication/installing-with-oauth",
       "quote": "sends it to the oauth.v2.access API endpoint to exchange that code for an access token",
       "status": "verified",
-      "checkedAt": "2026-12-26T10:02:03.917Z"
+      "checkedAt": "2026-12-28T11:50:44.444Z"
     }
   ],
   "origin": "library",
@@ -291,14 +291,14 @@
       "url": "https://slack.com/oauth/v2/authorize",
       "result": "Answered HTTP 200, so the address is live.",
       "ok": true,
-      "testedAt": "2026-12-26T10:02:05.904Z"
+      "testedAt": "2026-12-28T11:50:45.343Z"
     },
     {
       "label": "Token address",
       "url": "https://slack.com/api/oauth.v2.access",
       "result": "Answered HTTP 200 with OAuth error \"invalid_code\", so the address is live.",
       "ok": true,
-      "testedAt": "2026-12-26T10:02:05.904Z"
+      "testedAt": "2026-12-28T11:50:45.343Z"
     }
   ],
   "writer": "person",
